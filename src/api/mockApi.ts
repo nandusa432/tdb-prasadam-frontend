@@ -6,6 +6,7 @@ import type {
   Counter,
   CreateOrderRequest,
   GetOrdersQuery,
+  GetOrdersResult,
   Order,
   OrderItem,
   PrasadamItem,
@@ -54,11 +55,22 @@ export async function getCounters(templeId: string): Promise<Counter[]> {
     .map((counter) => ({ ...counter }))
 }
 
-export async function getOrders(query: GetOrdersQuery = {}): Promise<Order[]> {
+function normalizePhoneFilter(value: string): string {
+  const withoutSpaces = value.replace(/\s+/g, '')
+  if (withoutSpaces.startsWith('+91')) {
+    return withoutSpaces.slice(3)
+  }
+  return withoutSpaces
+}
+
+export async function getOrders(
+  query: GetOrdersQuery = {},
+): Promise<GetOrdersResult> {
   await simulateNetwork()
   const searchTerm = query.search?.trim().toLowerCase()
+  const phoneTerm = query.phone ? normalizePhoneFilter(query.phone) : ''
 
-  return store.orders
+  const filtered = store.orders
     .filter((order) => {
       if (query.templeId && order.templeId !== query.templeId) {
         return false
@@ -67,6 +79,9 @@ export async function getOrders(query: GetOrdersQuery = {}): Promise<Order[]> {
         return false
       }
       if (query.collectionDate && order.collectionDate !== query.collectionDate) {
+        return false
+      }
+      if (phoneTerm && !order.devoteePhone.includes(phoneTerm)) {
         return false
       }
       if (searchTerm) {
@@ -79,9 +94,33 @@ export async function getOrders(query: GetOrdersQuery = {}): Promise<Order[]> {
       }
       return true
     })
-    .slice()
-    .reverse()
-    .map(cloneOrder)
+    .sort((a, b) => {
+      const dateCompare = b.collectionDate.localeCompare(a.collectionDate)
+      if (dateCompare !== 0) {
+        return dateCompare
+      }
+      return b.tokenNumber.localeCompare(a.tokenNumber)
+    })
+
+  const pageSize =
+    query.pageSize && Number.isInteger(query.pageSize) && query.pageSize > 0
+      ? query.pageSize
+      : 10
+  const page =
+    query.page && Number.isInteger(query.page) && query.page > 0
+      ? query.page
+      : 1
+
+  const total = filtered.length
+  const start = (page - 1) * pageSize
+  const orders = filtered.slice(start, start + pageSize).map(cloneOrder)
+
+  return {
+    orders,
+    total,
+    page,
+    pageSize,
+  }
 }
 
 function isValidLocalDateString(value: string): boolean {

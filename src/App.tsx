@@ -3,6 +3,7 @@ import { Header } from './components/Header.tsx'
 import { CartProvider } from './features/cart/CartContext.tsx'
 import { ItemsPage } from './features/items/ItemsPage.tsx'
 import { OrderConfirmationPage } from './features/order/OrderConfirmationPage.tsx'
+import { OrdersPage } from './features/orders/OrdersPage.tsx'
 
 export function App() {
   return (
@@ -12,6 +13,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<ItemsPage />} />
           <Route path="/confirmation" element={<OrderConfirmationPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
         </Routes>
       </div>
     </CartProvider>
