@@ -21,7 +21,6 @@
 
   body {
     margin: 0;
-    min-width: 360px;
     background-color: var(--color-temple-bg);
     color: var(--color-temple-ink);
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
