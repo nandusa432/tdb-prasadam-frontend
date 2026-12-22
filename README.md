@@ -8,7 +8,7 @@ A mobile-first Kerala temple prasadam pre-order web application built with React
 npm install      # Install dependencies
 npm run dev      # Start Vite dev server at http://localhost:5173
 npm run build    # Type-check with tsc -b and build production bundle
-npm test         # Run Vitest test suite once (9 test files, 43 tests)
+npm test         # Run Vitest test suite once (9 test files, 44 tests)
 ```
 
 ### Simulated Network Testing

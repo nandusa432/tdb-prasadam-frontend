@@ -198,4 +198,22 @@ describe('Accessibility & Keyboard Ordering (P5)', () => {
     })
     expect(limitBtn).toBeDisabled()
   })
+
+  it('keeps the form error status live region mounted before submit and populates it on invalid submit', async () => {
+    const user = userEvent.setup()
+    renderApp('/?temple=temple-sabarimala')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Add Aravana to cart' }),
+    )
+
+    const liveRegion = await screen.findByRole('status')
+    expect(liveRegion).toHaveTextContent('')
+
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
+
+    expect(liveRegion).toHaveTextContent(
+      'Please fix the highlighted form errors before placing your order.',
+    )
+  })
 })

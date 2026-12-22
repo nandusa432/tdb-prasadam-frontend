@@ -373,11 +373,11 @@ export function OrderForm({ templeId, templeName }: OrderFormProps) {
             ) : null}
           </div>
 
-          {Object.values(errors).some(Boolean) ? (
-            <div role="status" aria-live="polite" className="sr-only">
-              Please fix the highlighted form errors before placing your order.
-            </div>
-          ) : null}
+          <div role="status" aria-live="polite" className="sr-only">
+            {Object.values(errors).some(Boolean)
+              ? 'Please fix the highlighted form errors before placing your order.'
+              : ''}
+          </div>
 
           {submitError ? (
             <div
