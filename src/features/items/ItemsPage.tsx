@@ -20,7 +20,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 export function ItemsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [searchQuery, setSearchQuery] = useState('')
-  const { cart, addItem } = useCart()
+  const { cart, isPlacingOrder, addItem } = useCart()
 
   const templesQuery = useTemples()
   const temples = templesQuery.data ?? []
@@ -173,6 +173,7 @@ export function ItemsPage() {
                       <OfferingSlip
                         item={item}
                         quantityInCart={inCartQty}
+                        disabled={isPlacingOrder}
                         onAdd={(chosen) => {
                           addItem(selectedTempleId, chosen)
                         }}
@@ -189,7 +190,12 @@ export function ItemsPage() {
         <aside className="space-y-6">
           <CartPanel temples={temples} />
           {cart.items.length > 0 ? (
-            <OrderForm templeId={cart.templeId} />
+            <OrderForm
+              templeId={cart.templeId}
+              templeName={
+                temples.find((t) => t.id === cart.templeId)?.name
+              }
+            />
           ) : null}
         </aside>
       </div>

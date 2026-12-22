@@ -32,6 +32,7 @@
 - Make small, meaningful commits.
 - Never commit directly to `main`.
 - Never merge a PR without explicit user approval.
+- Never post review comments or merge PRs; the user does both.
 
 ## Reporting After Each Task
 - List all changed files.

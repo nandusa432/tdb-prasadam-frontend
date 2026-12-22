@@ -25,6 +25,8 @@ interface CartContextValue {
   cart: CartState
   totalAmount: number
   totalCount: number
+  isPlacingOrder: boolean
+  setIsPlacingOrder: (placing: boolean) => void
   pendingReplace: PendingTempleReplace | null
   reconcileNotice: string | null
   dismissReconcileNotice: () => void
@@ -50,6 +52,7 @@ function toCartItem(item: PrasadamItem): CartItem {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartState>(() => loadCartFromStorage())
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false)
   const [pendingReplace, setPendingReplace] =
     useState<PendingTempleReplace | null>(null)
   const [reconcileNotice, setReconcileNotice] = useState<string | null>(null)
@@ -91,12 +94,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
       cart,
       totalAmount,
       totalCount,
+      isPlacingOrder,
+      setIsPlacingOrder,
       pendingReplace,
       reconcileNotice,
       dismissReconcileNotice: () => {
         setReconcileNotice(null)
       },
       addItem: (templeId, item) => {
+        if (isPlacingOrder) {
+          return
+        }
         if (
           cart.items.length > 0 &&
           cart.templeId &&
@@ -127,7 +135,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         })
       },
       confirmReplaceTemple: () => {
-        if (!pendingReplace) {
+        if (isPlacingOrder || !pendingReplace) {
           return
         }
         setReconcileNotice(null)
@@ -138,9 +146,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setPendingReplace(null)
       },
       cancelReplaceTemple: () => {
+        if (isPlacingOrder) {
+          return
+        }
         setPendingReplace(null)
       },
       updateQuantity: (itemId, quantity) => {
+        if (isPlacingOrder) {
+          return
+        }
         setCart((prev) => ({
           ...prev,
           items: prev.items.map((entry) => {
@@ -153,6 +167,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }))
       },
       removeItem: (itemId) => {
+        if (isPlacingOrder) {
+          return
+        }
         const nextItems = cart.items.filter((entry) => entry.itemId !== itemId)
         if (nextItems.length === 0) {
           setPendingReplace(null)
@@ -164,12 +181,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
         )
       },
       clearCart: () => {
+        setIsPlacingOrder(false)
         setPendingReplace(null)
         setReconcileNotice(null)
         setCart(EMPTY_CART)
       },
     }
-  }, [cart, pendingReplace, reconcileNotice])
+  }, [cart, isPlacingOrder, pendingReplace, reconcileNotice])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
