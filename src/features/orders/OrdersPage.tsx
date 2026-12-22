@@ -179,8 +179,12 @@ export function OrdersPage() {
   const hasFilters = Boolean(urlDate || urlStatus || urlPhone)
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
-      <section aria-labelledby="orders-heading">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto w-full max-w-6xl px-4 py-6 focus:outline-none sm:px-6"
+    >
+      <section aria-labelledby="orders-heading" className="min-w-0">
         <div className="mb-6">
           <h2
             ref={headingRef}
