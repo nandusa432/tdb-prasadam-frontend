@@ -69,6 +69,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setReconcileNotice(result.notice)
     }
     if (result.changed) {
+      if (result.items.length === 0) {
+        setPendingReplace(null)
+      }
       setCart((prev) =>
         result.items.length === 0
           ? EMPTY_CART
@@ -150,12 +153,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }))
       },
       removeItem: (itemId) => {
-        setCart((prev) => {
-          const nextItems = prev.items.filter((entry) => entry.itemId !== itemId)
-          return nextItems.length === 0
+        const nextItems = cart.items.filter((entry) => entry.itemId !== itemId)
+        if (nextItems.length === 0) {
+          setPendingReplace(null)
+        }
+        setCart(
+          nextItems.length === 0
             ? EMPTY_CART
-            : { templeId: prev.templeId, items: nextItems }
-        })
+            : { templeId: cart.templeId, items: nextItems },
+        )
       },
       clearCart: () => {
         setPendingReplace(null)

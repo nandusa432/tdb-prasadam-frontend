@@ -205,4 +205,38 @@ describe('Cart', () => {
     expect(within(cartSection).getByText('Palpayasam')).toBeInTheDocument()
     expect(within(cartSection).queryByText('Aravana')).not.toBeInTheDocument()
   })
+
+  it('clears the Replace cart prompt if the cart becomes empty while it is open', async () => {
+    const user = userEvent.setup()
+    renderAppView('/?temple=temple-sabarimala')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Add Aravana to cart' }),
+    )
+
+    await user.selectOptions(screen.getByLabelText('Temple'), 'temple-guruvayur')
+    await user.click(
+      await screen.findByRole('button', { name: 'Add Palpayasam to cart' }),
+    )
+
+    expect(
+      screen.getByRole('alertdialog', {
+        name: 'Replace cart with another temple?',
+      }),
+    ).toBeInTheDocument()
+
+    const cartSection = screen.getByRole('region', {
+      name: 'Your Offering Cart',
+    })
+    await user.click(
+      within(cartSection).getByRole('button', { name: 'Remove Aravana' }),
+    )
+
+    expect(
+      screen.queryByRole('alertdialog', {
+        name: 'Replace cart with another temple?',
+      }),
+    ).not.toBeInTheDocument()
+    expect(within(cartSection).getByText('Your cart is empty')).toBeInTheDocument()
+  })
 })
