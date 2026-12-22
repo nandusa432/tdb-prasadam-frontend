@@ -80,7 +80,17 @@ export interface GetOrdersQuery {
   templeId?: string
   status?: OrderStatus
   collectionDate?: string
+  phone?: string
   search?: string
+  page?: number
+  pageSize?: number
+}
+
+export interface GetOrdersResult {
+  orders: Order[]
+  total: number
+  page: number
+  pageSize: number
 }
 
 export interface MockApiConfig {

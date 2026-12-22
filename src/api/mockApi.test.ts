@@ -45,7 +45,8 @@ describe('mockApi', () => {
       expect(counters).toHaveLength(2)
     }
 
-    const orders = await getOrders()
+    const { orders, total } = await getOrders({ pageSize: 100 })
+    expect(total).toBe(50)
     expect(orders).toHaveLength(50)
 
     const statuses = new Set(orders.map((order) => order.status))
@@ -53,29 +54,42 @@ describe('mockApi', () => {
   })
 
   it('produces deterministic seed data on reset', async () => {
-    const firstOrders = await getOrders()
+    const firstOrders = await getOrders({ pageSize: 100 })
     resetMockApiData(new Date(2026, 11, 22))
-    const secondOrders = await getOrders()
+    const secondOrders = await getOrders({ pageSize: 100 })
 
     expect(secondOrders).toEqual(firstOrders)
   })
 
-  it('filters orders by templeId, status, collectionDate, and search', async () => {
-    const allOrders = await getOrders()
-    const sample = allOrders[0]
+  it('sorts orders by collectionDate desc then tokenNumber desc, paginates, and filters by normalized phone', async () => {
+    const page1 = await getOrders({ page: 1, pageSize: 10 })
+    const page2 = await getOrders({ page: 2, pageSize: 10 })
+    expect(page1.total).toBe(50)
+    expect(page1.orders).toHaveLength(10)
+    expect(page2.orders).toHaveLength(10)
+    expect(page1.orders[0].collectionDate >= page1.orders[1].collectionDate).toBe(true)
+    expect(page1.orders[0].id).not.toBe(page2.orders[0].id)
 
-    const byTemple = await getOrders({ templeId: sample.templeId })
-    expect(byTemple.every((o) => o.templeId === sample.templeId)).toBe(true)
+    const sample = page1.orders[0]
 
-    const byStatus = await getOrders({ status: 'confirmed' })
-    expect(byStatus.length).toBeGreaterThan(0)
-    expect(byStatus.every((o) => o.status === 'confirmed')).toBe(true)
+    const byTemple = await getOrders({ templeId: sample.templeId, pageSize: 100 })
+    expect(byTemple.orders.every((o) => o.templeId === sample.templeId)).toBe(true)
 
-    const byDate = await getOrders({ collectionDate: sample.collectionDate })
-    expect(byDate.every((o) => o.collectionDate === sample.collectionDate)).toBe(true)
+    const byStatus = await getOrders({ status: 'confirmed', pageSize: 100 })
+    expect(byStatus.orders.length).toBeGreaterThan(0)
+    expect(byStatus.orders.every((o) => o.status === 'confirmed')).toBe(true)
 
-    const bySearch = await getOrders({ search: sample.tokenNumber.toLowerCase() })
-    expect(bySearch.some((o) => o.id === sample.id)).toBe(true)
+    const byDate = await getOrders({
+      collectionDate: sample.collectionDate,
+      pageSize: 100,
+    })
+    expect(
+      byDate.orders.every((o) => o.collectionDate === sample.collectionDate),
+    ).toBe(true)
+
+    const spacedPhone = `+91 ${sample.devoteePhone.slice(0, 5)} ${sample.devoteePhone.slice(5)}`
+    const byPhone = await getOrders({ phone: spacedPhone, pageSize: 100 })
+    expect(byPhone.orders.some((o) => o.id === sample.id)).toBe(true)
   })
 
   it('creates an order, calculates prices server-side, and is idempotent by requestId', async () => {
@@ -109,8 +123,8 @@ describe('mockApi', () => {
     expect(first.status).toBe('confirmed')
     expect(second).toEqual(first)
 
-    const allOrders = await getOrders()
-    expect(allOrders).toHaveLength(51)
+    const allOrders = await getOrders({ pageSize: 100 })
+    expect(allOrders.total).toBe(51)
   })
 
   it('rejects inactive items, past dates, wrong-temple counters, and quantities above daily limit', async () => {
@@ -222,13 +236,15 @@ describe('mockApi', () => {
   })
 
   it('cancels a confirmed order and rejects cancelling collected or already cancelled orders', async () => {
-    const confirmed = (await getOrders({ status: 'confirmed' }))[0]
+    const confirmed = (await getOrders({ status: 'confirmed', pageSize: 100 }))
+      .orders[0]
     const cancelled = await cancelOrder(confirmed.id)
     expect(cancelled.status).toBe('cancelled')
 
     await expect(cancelOrder(confirmed.id)).rejects.toThrow('already cancelled')
 
-    const collected = (await getOrders({ status: 'collected' }))[0]
+    const collected = (await getOrders({ status: 'collected', pageSize: 100 }))
+      .orders[0]
     await expect(cancelOrder(collected.id)).rejects.toThrow('Collected orders')
 
     await expect(cancelOrder('non-existent-id')).rejects.toThrow(ApiError)

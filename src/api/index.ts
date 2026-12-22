@@ -15,6 +15,7 @@ export type {
   Counter,
   CreateOrderRequest,
   GetOrdersQuery,
+  GetOrdersResult,
   MockApiConfig,
   Order,
   OrderItem,
