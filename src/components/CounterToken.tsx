@@ -1,5 +1,6 @@
 import type { Order } from '../api/index.ts'
 import { formatCurrency } from '../lib/formatCurrency.ts'
+import { formatLocalDisplayDate } from '../lib/formatDate.ts'
 
 interface CounterTokenProps {
   order: Order
@@ -53,7 +54,7 @@ export function CounterToken({
               Collection date
             </dt>
             <dd className="font-medium text-temple-ink">
-              {order.collectionDate}
+              {formatLocalDisplayDate(order.collectionDate)}
             </dd>
           </div>
           <div>
@@ -89,7 +90,7 @@ export function CounterToken({
 
         <div className="flex items-center justify-between border-t-2 border-temple-border pt-3">
           <span className="text-sm font-semibold text-temple-ink">
-            Total paid at counter
+            Order total
           </span>
           <span className="font-serif text-xl font-bold text-temple-action">
             {formatCurrency(order.totalAmount)}

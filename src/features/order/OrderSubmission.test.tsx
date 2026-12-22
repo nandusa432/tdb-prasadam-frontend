@@ -107,7 +107,7 @@ describe('OrderSubmission (P3)', () => {
       counterId: 'counter-sabari-east',
       devoteeName: 'Karthik Nair',
       devoteePhone: '9847012345',
-      collectionDate: api.formatLocalDate(new Date()),
+      collectionDate: '2026-12-22',
       items: [
         {
           itemId: 'item-sabari-aravana',
@@ -130,6 +130,8 @@ describe('OrderSubmission (P3)', () => {
     expect(
       screen.getByText(/Sannidhanam East Nada Counter/),
     ).toBeInTheDocument()
+    expect(screen.getByText('22 Dec 2026')).toBeInTheDocument()
+    expect(screen.getByText('Order total')).toBeInTheDocument()
     expect(screen.getAllByText('₹100').length).toBeGreaterThanOrEqual(1)
     expect(window.localStorage.getItem(CART_STORAGE_KEY)).toBeNull()
   })
