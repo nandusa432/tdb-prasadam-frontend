@@ -25,7 +25,7 @@ export function OfferingSlip({ item }: OfferingSlipProps) {
         </p>
       </div>
       <p className="mt-3 border-t border-dashed border-temple-border pt-2 text-xs text-temple-muted">
-        Daily temple limit: {item.dailyLimit} total per day
+        Daily quantity: {item.dailyLimit} per date (all devotees)
       </p>
     </article>
   )

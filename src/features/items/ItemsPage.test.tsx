@@ -59,6 +59,9 @@ describe('ItemsPage', () => {
 
     expect(await screen.findByText('Aravana')).toBeInTheDocument()
     expect(screen.getByText('₹100')).toBeInTheDocument()
+    expect(
+      screen.getByText('Daily quantity: 20 per date (all devotees)'),
+    ).toBeInTheDocument()
     expect(screen.getByText('Appam')).toBeInTheDocument()
     expect(screen.getByText('₹50')).toBeInTheDocument()
 
