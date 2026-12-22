@@ -5,12 +5,14 @@ import { Button } from './Button.tsx'
 interface OfferingSlipProps {
   item: PrasadamItem
   quantityInCart?: number
+  disabled?: boolean
   onAdd?: (item: PrasadamItem) => void
 }
 
 export function OfferingSlip({
   item,
   quantityInCart = 0,
+  disabled = false,
   onAdd,
 }: OfferingSlipProps) {
   const atLimit = quantityInCart >= item.dailyLimit
@@ -41,7 +43,7 @@ export function OfferingSlip({
         {onAdd ? (
           <Button
             variant="primary"
-            disabled={atLimit}
+            disabled={disabled || atLimit}
             aria-label={`Add ${item.name} to cart`}
             onClick={() => {
               onAdd(item)

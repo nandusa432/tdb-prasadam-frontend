@@ -12,6 +12,7 @@ export function CartPanel({ temples }: CartPanelProps) {
   const {
     cart,
     totalAmount,
+    isPlacingOrder,
     pendingReplace,
     reconcileNotice,
     dismissReconcileNotice,
@@ -87,10 +88,18 @@ export function CartPanel({ temples }: CartPanelProps) {
             {pendingTemple?.name ?? 'the selected temple'}?
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button variant="primary" onClick={confirmReplaceTemple}>
+            <Button
+              variant="primary"
+              disabled={isPlacingOrder}
+              onClick={confirmReplaceTemple}
+            >
               Replace cart
             </Button>
-            <Button variant="secondary" onClick={cancelReplaceTemple}>
+            <Button
+              variant="secondary"
+              disabled={isPlacingOrder}
+              onClick={cancelReplaceTemple}
+            >
               Keep current cart
             </Button>
           </div>
@@ -129,7 +138,7 @@ export function CartPanel({ temples }: CartPanelProps) {
                     <Button
                       variant="secondary"
                       aria-label={`Decrease ${item.name} quantity`}
-                      disabled={item.quantity <= 1}
+                      disabled={isPlacingOrder || item.quantity <= 1}
                       onClick={() => {
                         updateQuantity(item.itemId, item.quantity - 1)
                       }}
@@ -145,7 +154,7 @@ export function CartPanel({ temples }: CartPanelProps) {
                     <Button
                       variant="secondary"
                       aria-label={`Increase ${item.name} quantity`}
-                      disabled={item.quantity >= item.dailyLimit}
+                      disabled={isPlacingOrder || item.quantity >= item.dailyLimit}
                       onClick={() => {
                         updateQuantity(item.itemId, item.quantity + 1)
                       }}
@@ -157,6 +166,7 @@ export function CartPanel({ temples }: CartPanelProps) {
                   <Button
                     variant="secondary"
                     aria-label={`Remove ${item.name}`}
+                    disabled={isPlacingOrder}
                     onClick={() => {
                       removeItem(item.itemId)
                     }}
