@@ -4,6 +4,9 @@ import { EmptyState } from '../../components/EmptyState.tsx'
 import { ErrorState } from '../../components/ErrorState.tsx'
 import { LoadingState } from '../../components/LoadingState.tsx'
 import { OfferingSlip } from '../../components/OfferingSlip.tsx'
+import { useCart } from '../cart/CartContext.tsx'
+import { CartPanel } from '../cart/CartPanel.tsx'
+import { OrderForm } from '../order/OrderForm.tsx'
 import { useTempleItems } from './useTempleItems.ts'
 import { useTemples } from './useTemples.ts'
 
@@ -17,6 +20,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 export function ItemsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [searchQuery, setSearchQuery] = useState('')
+  const { cart, addItem } = useCart()
 
   const templesQuery = useTemples()
   const temples = templesQuery.data ?? []
@@ -42,8 +46,9 @@ export function ItemsPage() {
     : activeItems
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
-      <section aria-labelledby="offerings-heading">
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+        <section aria-labelledby="offerings-heading">
         <div className="mb-6">
           <h2
             id="offerings-heading"
@@ -157,16 +162,37 @@ export function ItemsPage() {
               />
             ) : (
               <ul className="grid gap-4 sm:grid-cols-2">
-                {filteredItems.map((item) => (
-                  <li key={item.id}>
-                    <OfferingSlip item={item} />
-                  </li>
-                ))}
+                {filteredItems.map((item) => {
+                  const inCartQty =
+                    cart.templeId === selectedTempleId
+                      ? (cart.items.find((entry) => entry.itemId === item.id)
+                          ?.quantity ?? 0)
+                      : 0
+                  return (
+                    <li key={item.id}>
+                      <OfferingSlip
+                        item={item}
+                        quantityInCart={inCartQty}
+                        onAdd={(chosen) => {
+                          addItem(selectedTempleId, chosen)
+                        }}
+                      />
+                    </li>
+                  )
+                })}
               </ul>
             )}
           </div>
         )}
-      </section>
+        </section>
+
+        <aside className="space-y-6">
+          <CartPanel temples={temples} />
+          {cart.items.length > 0 ? (
+            <OrderForm templeId={cart.templeId} />
+          ) : null}
+        </aside>
+      </div>
     </main>
   )
 }

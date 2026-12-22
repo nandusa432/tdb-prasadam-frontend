@@ -8,6 +8,7 @@ import {
   resetMockApiConfig,
   resetMockApiData,
 } from '../../api/index.ts'
+import { CartProvider } from '../cart/CartContext.tsx'
 import { ItemsPage } from './ItemsPage.tsx'
 
 function LocationSearchDisplay() {
@@ -25,16 +26,19 @@ function renderItemsPage(initialEntry = '/') {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[initialEntry]}>
-        <ItemsPage />
-        <LocationSearchDisplay />
-      </MemoryRouter>
+      <CartProvider>
+        <MemoryRouter initialEntries={[initialEntry]}>
+          <ItemsPage />
+          <LocationSearchDisplay />
+        </MemoryRouter>
+      </CartProvider>
     </QueryClientProvider>,
   )
 }
 
 describe('ItemsPage', () => {
   beforeEach(() => {
+    window.localStorage.clear()
     configureMockApi({ minDelayMs: 0, maxDelayMs: 0, failRate: 0 })
     resetMockApiData(new Date(2026, 11, 22))
   })
