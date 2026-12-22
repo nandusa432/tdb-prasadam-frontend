@@ -215,7 +215,8 @@ export function OrderForm({ templeId, templeName }: OrderFormProps) {
           />
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="mt-4">
+          <fieldset disabled={isSubmitting} className="min-w-0 space-y-4">
           <div>
             <label
               htmlFor="devotee-name"
@@ -382,6 +383,7 @@ export function OrderForm({ templeId, templeName }: OrderFormProps) {
           >
             {isSubmitting ? 'Placing order...' : 'Place order'}
           </Button>
+          </fieldset>
         </form>
       )}
     </section>

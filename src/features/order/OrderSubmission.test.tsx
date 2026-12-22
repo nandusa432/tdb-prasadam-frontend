@@ -84,6 +84,10 @@ describe('OrderSubmission (P3)', () => {
     expect(
       screen.getByRole('button', { name: 'Placing order...' }),
     ).toBeDisabled()
+    expect(screen.getByLabelText('Devotee name')).toBeDisabled()
+    expect(screen.getByLabelText('Indian mobile number')).toBeDisabled()
+    expect(screen.getByLabelText('Collection counter')).toBeDisabled()
+    expect(screen.getByLabelText('Collection date')).toBeDisabled()
 
     // Cart controls are disabled while order is being placed
     const cartSection = screen.getByRole('region', {
