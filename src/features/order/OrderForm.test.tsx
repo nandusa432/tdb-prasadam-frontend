@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   configureMockApi,
@@ -10,6 +10,7 @@ import {
 } from '../../api/index.ts'
 import { CartProvider } from '../cart/CartContext.tsx'
 import { ItemsPage } from '../items/ItemsPage.tsx'
+import { OrderConfirmationPage } from './OrderConfirmationPage.tsx'
 
 function renderWithProviders(initialEntry = '/?temple=temple-sabarimala') {
   const queryClient = new QueryClient({
@@ -23,7 +24,10 @@ function renderWithProviders(initialEntry = '/?temple=temple-sabarimala') {
     <QueryClientProvider client={queryClient}>
       <CartProvider>
         <MemoryRouter initialEntries={[initialEntry]}>
-          <ItemsPage />
+          <Routes>
+            <Route path="/" element={<ItemsPage />} />
+            <Route path="/confirmation" element={<OrderConfirmationPage />} />
+          </Routes>
         </MemoryRouter>
       </CartProvider>
     </QueryClientProvider>,
@@ -76,9 +80,7 @@ describe('OrderForm', () => {
       ).toBeInTheDocument()
     })
 
-    await user.click(
-      screen.getByRole('button', { name: 'Continue to Review' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
 
     expect(
       screen.getByText('Name must be between 2 and 60 characters.'),
@@ -99,13 +101,13 @@ describe('OrderForm', () => {
     await user.type(screen.getByLabelText('Indian mobile number'), '+91 98470 12345')
     await user.selectOptions(counterSelect, 'counter-sabari-east')
 
-    await user.click(
-      screen.getByRole('button', { name: 'Continue to Review' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
 
-    expect(
-      screen.getByText(/Ready for submission: അനന്തകൃഷ്ണൻ \(9847012345\)/),
-    ).toBeInTheDocument()
+    const confirmedHeading = await screen.findByRole('heading', {
+      name: 'Order Confirmed',
+    })
+    expect(confirmedHeading).toBeInTheDocument()
+    expect(confirmedHeading).toHaveFocus()
   })
 
   it('resets the selected counter when the cart temple is replaced', async () => {
