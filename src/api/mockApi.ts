@@ -97,6 +97,29 @@ function isValidLocalDateString(value: string): boolean {
   )
 }
 
+function getBookedQuantityForDate(
+  templeId: string,
+  collectionDate: string,
+  itemId: string,
+): number {
+  let total = 0
+  for (const order of store.orders) {
+    if (
+      order.templeId !== templeId ||
+      order.collectionDate !== collectionDate ||
+      order.status === 'cancelled'
+    ) {
+      continue
+    }
+    for (const item of order.items) {
+      if (item.itemId === itemId) {
+        total += item.quantity
+      }
+    }
+  }
+  return total
+}
+
 export async function createOrder(request: CreateOrderRequest): Promise<Order> {
   await simulateNetwork()
 
@@ -162,10 +185,15 @@ export async function createOrder(request: CreateOrderRequest): Promise<Order> {
     if (!item.isActive) {
       throw new ApiError('VALIDATION_ERROR', `Item "${item.name}" is currently inactive.`)
     }
-    if (quantity > item.dailyLimit) {
+    const alreadyBooked = getBookedQuantityForDate(
+      request.templeId,
+      request.collectionDate,
+      item.id,
+    )
+    if (alreadyBooked + quantity > item.dailyLimit) {
       throw new ApiError(
         'VALIDATION_ERROR',
-        `Quantity for "${item.name}" exceeds the daily limit of ${item.dailyLimit}.`,
+        `Quantity for "${item.name}" exceeds the daily limit of ${item.dailyLimit} (${alreadyBooked} already booked for ${request.collectionDate}).`,
       )
     }
 
