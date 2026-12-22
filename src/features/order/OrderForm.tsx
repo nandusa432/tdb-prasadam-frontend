@@ -62,12 +62,19 @@ export function OrderForm({ templeId, templeName }: OrderFormProps) {
   const phoneRef = useRef<HTMLInputElement>(null)
   const counterRef = useRef<HTMLSelectElement>(null)
   const dateRef = useRef<HTMLInputElement>(null)
+  const submitErrorRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setCounterId('')
     setErrors((prev) => ({ ...prev, counterId: undefined }))
     setSubmitError(null)
   }, [templeId])
+
+  useEffect(() => {
+    if (submitError) {
+      submitErrorRef.current?.focus()
+    }
+  }, [submitError])
 
   const counters = countersQuery.data ?? []
 
@@ -241,7 +248,7 @@ export function OrderForm({ templeId, templeName }: OrderFormProps) {
                 errors.devoteeName ? 'devotee-name-error' : undefined
               }
               placeholder="e.g. Anandakrishnan or അനന്തകൃഷ്ണൻ"
-              className="mt-1.5 w-full min-h-10 rounded-md border border-temple-border bg-temple-bg px-3 py-2 text-sm text-temple-ink placeholder:text-temple-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-temple-action"
+              className="mt-1.5 w-full min-h-10 rounded-md border border-temple-border bg-temple-bg px-3 py-2 text-sm text-temple-ink placeholder:text-temple-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-temple-action"
             />
             {errors.devoteeName ? (
               <p
@@ -277,7 +284,7 @@ export function OrderForm({ templeId, templeName }: OrderFormProps) {
                 errors.devoteePhone ? 'devotee-phone-error' : undefined
               }
               placeholder="e.g. +91 98470 12345"
-              className="mt-1.5 w-full min-h-10 rounded-md border border-temple-border bg-temple-bg px-3 py-2 text-sm text-temple-ink placeholder:text-temple-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-temple-action"
+              className="mt-1.5 w-full min-h-10 rounded-md border border-temple-border bg-temple-bg px-3 py-2 text-sm text-temple-ink placeholder:text-temple-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-temple-action"
             />
             {errors.devoteePhone ? (
               <p
@@ -366,10 +373,18 @@ export function OrderForm({ templeId, templeName }: OrderFormProps) {
             ) : null}
           </div>
 
+          <div role="status" aria-live="polite" className="sr-only">
+            {Object.values(errors).some(Boolean)
+              ? 'Please fix the highlighted form errors before placing your order.'
+              : ''}
+          </div>
+
           {submitError ? (
             <div
+              ref={submitErrorRef}
               role="alert"
-              className="rounded-md border border-temple-action/40 bg-temple-bg px-3 py-2 text-xs font-medium text-temple-action"
+              tabIndex={-1}
+              className="rounded-md border border-temple-action/40 bg-temple-bg px-3 py-2 text-xs font-medium text-temple-action focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-temple-action"
             >
               {submitError}
             </div>

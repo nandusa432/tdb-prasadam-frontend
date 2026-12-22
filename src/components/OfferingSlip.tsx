@@ -44,7 +44,13 @@ export function OfferingSlip({
           <Button
             variant="primary"
             disabled={disabled || atLimit}
-            aria-label={`Add ${item.name} to cart`}
+            aria-label={
+              atLimit
+                ? `${item.name} — Limit reached`
+                : quantityInCart > 0
+                  ? `Add ${item.name} to cart (${quantityInCart} in cart)`
+                  : `Add ${item.name} to cart`
+            }
             onClick={() => {
               onAdd(item)
             }}

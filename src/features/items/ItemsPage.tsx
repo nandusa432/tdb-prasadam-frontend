@@ -46,13 +46,18 @@ export function ItemsPage() {
     : activeItems
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto w-full max-w-6xl px-4 py-6 focus:outline-none sm:px-6"
+    >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-        <section aria-labelledby="offerings-heading">
+        <section aria-labelledby="offerings-heading" className="min-w-0">
         <div className="mb-6">
           <h2
             id="offerings-heading"
-            className="font-serif text-2xl font-bold text-temple-ink"
+            tabIndex={-1}
+            className="font-serif text-2xl font-bold text-temple-ink focus:outline-none"
           >
             Select Temple &amp; Prasadam
           </h2>
@@ -125,7 +130,7 @@ export function ItemsPage() {
                     setSearchQuery(event.target.value)
                   }}
                   placeholder="e.g. Aravana, Appam"
-                  className="mt-1.5 w-full min-h-10 rounded-md border border-temple-border bg-temple-bg px-3 py-2 text-sm text-temple-ink placeholder:text-temple-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-temple-action"
+                  className="mt-1.5 w-full min-h-10 rounded-md border border-temple-border bg-temple-bg px-3 py-2 text-sm text-temple-ink placeholder:text-temple-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-temple-action"
                 />
               </div>
             </div>
@@ -187,7 +192,7 @@ export function ItemsPage() {
         )}
         </section>
 
-        <aside className="space-y-6">
+        <aside className="min-w-0 space-y-6">
           <CartPanel temples={temples} />
           {cart.items.length > 0 ? (
             <OrderForm

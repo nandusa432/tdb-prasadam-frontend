@@ -1,14 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../api/index.ts'
 import type { Order } from '../../api/index.ts'
-import { CartProvider } from '../cart/CartContext.tsx'
+import App from '../../App.tsx'
 import { CART_STORAGE_KEY } from '../cart/cartStorage.ts'
-import { ItemsPage } from '../items/ItemsPage.tsx'
-import { OrderConfirmationPage } from './OrderConfirmationPage.tsx'
 
 function renderOrderFlow(initialEntry = '/?temple=temple-sabarimala') {
   const queryClient = new QueryClient({
@@ -20,14 +18,9 @@ function renderOrderFlow(initialEntry = '/?temple=temple-sabarimala') {
 
   const view = render(
     <QueryClientProvider client={queryClient}>
-      <CartProvider>
-        <MemoryRouter initialEntries={[initialEntry]}>
-          <Routes>
-            <Route path="/" element={<ItemsPage />} />
-            <Route path="/confirmation" element={<OrderConfirmationPage />} />
-          </Routes>
-        </MemoryRouter>
-      </CartProvider>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <App />
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 

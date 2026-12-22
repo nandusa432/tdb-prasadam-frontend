@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import type { Order } from '../../api/index.ts'
 import { CounterToken } from '../../components/CounterToken.tsx'
@@ -34,14 +33,7 @@ function isConfirmationState(value: unknown): value is OrderConfirmationState {
 
 export function OrderConfirmationPage() {
   const location = useLocation()
-  const headingRef = useRef<HTMLHeadingElement>(null)
   const valid = isConfirmationState(location.state)
-
-  useEffect(() => {
-    if (valid) {
-      headingRef.current?.focus()
-    }
-  }, [valid])
 
   if (!valid) {
     return <Navigate to="/" replace />
@@ -50,10 +42,13 @@ export function OrderConfirmationPage() {
   const { order, counterName, counterTimings, templeName } = location.state
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto w-full max-w-4xl px-4 py-6 focus:outline-none sm:px-6"
+    >
       <div className="mb-6 text-center">
         <h2
-          ref={headingRef}
           tabIndex={-1}
           className="font-serif text-2xl font-bold text-temple-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-temple-action"
         >

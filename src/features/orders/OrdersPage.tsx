@@ -179,8 +179,12 @@ export function OrdersPage() {
   const hasFilters = Boolean(urlDate || urlStatus || urlPhone)
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
-      <section aria-labelledby="orders-heading">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto w-full max-w-6xl px-4 py-6 focus:outline-none sm:px-6"
+    >
+      <section aria-labelledby="orders-heading" className="min-w-0">
         <div className="mb-6">
           <h2
             ref={headingRef}
@@ -252,7 +256,7 @@ export function OrdersPage() {
                 setPhoneInput(event.target.value)
               }}
               placeholder="e.g. +91 98470 12345"
-              className="mt-1.5 w-full min-h-10 rounded-md border border-temple-border bg-temple-bg px-3 py-2 text-sm text-temple-ink placeholder:text-temple-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-temple-action"
+              className="mt-1.5 w-full min-h-10 rounded-md border border-temple-border bg-temple-bg px-3 py-2 text-sm text-temple-ink placeholder:text-temple-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-temple-action"
             />
           </div>
         </div>
