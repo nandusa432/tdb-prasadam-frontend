@@ -190,7 +190,12 @@ export function ItemsPage() {
         <aside className="space-y-6">
           <CartPanel temples={temples} />
           {cart.items.length > 0 ? (
-            <OrderForm templeId={cart.templeId} />
+            <OrderForm
+              templeId={cart.templeId}
+              templeName={
+                temples.find((t) => t.id === cart.templeId)?.name
+              }
+            />
           ) : null}
         </aside>
       </div>

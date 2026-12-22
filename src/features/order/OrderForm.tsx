@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useNavigate } from 'react-router'
 import { formatLocalDate } from '../../api/index.ts'
 import { Button } from '../../components/Button.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
@@ -9,11 +10,17 @@ import {
   normalizeIndianPhone,
   validateOrderForm,
 } from '../../lib/orderValidation.ts'
-import type { OrderFormErrors, OrderFormField } from '../../lib/orderValidation.ts'
+import type {
+  OrderFormErrors,
+  OrderFormField,
+} from '../../lib/orderValidation.ts'
+import { useCart } from '../cart/CartContext.tsx'
+import { useCreateOrder } from './useCreateOrder.ts'
 import { useTempleCounters } from './useTempleCounters.ts'
 
 interface OrderFormProps {
   templeId: string
+  templeName?: string
 }
 
 const FIELD_ORDER: OrderFormField[] = [
@@ -23,16 +30,33 @@ const FIELD_ORDER: OrderFormField[] = [
   'collectionDate',
 ]
 
-export function OrderForm({ templeId }: OrderFormProps) {
+function generateRequestId(): string {
+  if (
+    typeof crypto !== 'undefined' &&
+    typeof crypto.randomUUID === 'function'
+  ) {
+    return crypto.randomUUID()
+  }
+  return `req-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+}
+
+export function OrderForm({ templeId, templeName }: OrderFormProps) {
+  const navigate = useNavigate()
+  const { cart, clearCart, setIsPlacingOrder } = useCart()
   const todayLocal = formatLocalDate(new Date())
   const countersQuery = useTempleCounters(templeId)
+  const createOrderMutation = useCreateOrder()
 
   const [devoteeName, setDevoteeName] = useState('')
   const [devoteePhone, setDevoteePhone] = useState('')
   const [counterId, setCounterId] = useState('')
   const [collectionDate, setCollectionDate] = useState(todayLocal)
   const [errors, setErrors] = useState<OrderFormErrors>({})
-  const [validatedSummary, setValidatedSummary] = useState<string | null>(null)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const isSubmittingRef = useRef(false)
+  const requestRef = useRef<{ signature: string; id: string } | null>(null)
 
   const nameRef = useRef<HTMLInputElement>(null)
   const phoneRef = useRef<HTMLInputElement>(null)
@@ -42,7 +66,7 @@ export function OrderForm({ templeId }: OrderFormProps) {
   useEffect(() => {
     setCounterId('')
     setErrors((prev) => ({ ...prev, counterId: undefined }))
-    setValidatedSummary(null)
+    setSubmitError(null)
   }, [templeId])
 
   const counters = countersQuery.data ?? []
@@ -62,8 +86,30 @@ export function OrderForm({ templeId }: OrderFormProps) {
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+  function buildRequestSignature(normalizedPhone: string): string {
+    const sortedItems = cart.items
+      .map((item) => ({ itemId: item.itemId, quantity: item.quantity }))
+      .sort((a, b) => a.itemId.localeCompare(b.itemId))
+
+    return JSON.stringify({
+      templeId,
+      counterId,
+      devoteeName: devoteeName.trim(),
+      devoteePhone: normalizedPhone,
+      collectionDate,
+      items: sortedItems,
+    })
+  }
+
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> {
     event.preventDefault()
+
+    if (isSubmittingRef.current) {
+      return
+    }
+
     const nextErrors = validateOrderForm({
       devoteeName,
       devoteePhone,
@@ -73,16 +119,59 @@ export function OrderForm({ templeId }: OrderFormProps) {
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors)
-      setValidatedSummary(null)
+      setSubmitError(null)
       focusFirstInvalidField(nextErrors)
       return
     }
 
     setErrors({})
+    setSubmitError(null)
+
     const normalizedPhone = normalizeIndianPhone(devoteePhone)
-    setValidatedSummary(
-      `Ready for submission: ${devoteeName.trim()} (${normalizedPhone}) on ${collectionDate}.`,
-    )
+    const signature = buildRequestSignature(normalizedPhone)
+    if (!requestRef.current || requestRef.current.signature !== signature) {
+      requestRef.current = { signature, id: generateRequestId() }
+    }
+
+    isSubmittingRef.current = true
+    setIsSubmitting(true)
+    setIsPlacingOrder(true)
+
+    try {
+      const order = await createOrderMutation.mutateAsync({
+        requestId: requestRef.current.id,
+        templeId,
+        counterId,
+        devoteeName: devoteeName.trim(),
+        devoteePhone: normalizedPhone,
+        collectionDate,
+        items: cart.items.map((item) => ({
+          itemId: item.itemId,
+          quantity: item.quantity,
+        })),
+      })
+
+      const selectedCounter = counters.find((c) => c.id === counterId)
+      navigate('/confirmation', {
+        state: {
+          order,
+          counterName: selectedCounter?.name ?? counterId,
+          counterTimings: selectedCounter?.timings ?? '',
+          templeName: templeName ?? templeId,
+        },
+        replace: true,
+      })
+      clearCart()
+    } catch (error) {
+      isSubmittingRef.current = false
+      setIsSubmitting(false)
+      setIsPlacingOrder(false)
+      setSubmitError(
+        error instanceof Error && error.message
+          ? error.message
+          : 'Unable to place your order. Please try again.',
+      )
+    }
   }
 
   return (
@@ -100,11 +189,11 @@ export function OrderForm({ templeId }: OrderFormProps) {
         Enter your details and choose a counter for prasadam collection.
       </p>
 
-      {countersQuery.isLoading ? (
+      {countersQuery.isLoading && counters.length === 0 ? (
         <div className="mt-4">
           <LoadingState message="Loading collection counters..." />
         </div>
-      ) : countersQuery.isError ? (
+      ) : countersQuery.isError && counters.length === 0 ? (
         <div className="mt-4">
           <ErrorState
             title="Could not load counters"
@@ -276,17 +365,22 @@ export function OrderForm({ templeId }: OrderFormProps) {
             ) : null}
           </div>
 
-          {validatedSummary ? (
-            <p
-              role="status"
-              className="rounded-md border border-temple-brass bg-temple-bg px-3 py-2 text-xs font-medium text-temple-ink"
+          {submitError ? (
+            <div
+              role="alert"
+              className="rounded-md border border-temple-action/40 bg-temple-bg px-3 py-2 text-xs font-medium text-temple-action"
             >
-              {validatedSummary}
-            </p>
+              {submitError}
+            </div>
           ) : null}
 
-          <Button type="submit" variant="primary" className="w-full">
-            Continue to Review
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={isSubmitting}
+            className="w-full"
+          >
+            {isSubmitting ? 'Placing order...' : 'Place order'}
           </Button>
         </form>
       )}
