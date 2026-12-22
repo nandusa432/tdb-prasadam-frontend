@@ -26,17 +26,11 @@ function RouteAccessibilityManager() {
     // Move focus to the page heading only after in-app navigation between routes,
     // never on initial page load or query-param filter changes on the same route.
     if (previousPathname !== null && previousPathname !== location.pathname) {
-      const frame = window.requestAnimationFrame(() => {
-        const heading = document.querySelector<HTMLElement>(
-          '#main-content h2[tabindex="-1"]',
-        )
-        heading?.focus()
-      })
-      return () => {
-        window.cancelAnimationFrame(frame)
-      }
+      const heading = document.querySelector<HTMLElement>(
+        '#main-content h2[tabindex="-1"]',
+      )
+      heading?.focus()
     }
-    return undefined
   }, [location.pathname])
 
   return null
