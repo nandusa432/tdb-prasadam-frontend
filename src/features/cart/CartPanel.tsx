@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { Temple } from '../../api/index.ts'
 import { Button } from '../../components/Button.tsx'
 import { EmptyState } from '../../components/EmptyState.tsx'
@@ -22,10 +23,53 @@ export function CartPanel({ temples }: CartPanelProps) {
     removeItem,
   } = useCart()
 
+  const cartHeadingRef = useRef<HTMLHeadingElement>(null)
+  const replaceButtonRef = useRef<HTMLButtonElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const wasPendingReplaceRef = useRef(false)
+  const removeButtonRefs = useRef<Array<HTMLButtonElement | null>>([])
+
   const cartTemple = temples.find((t) => t.id === cart.templeId)
   const pendingTemple = pendingReplace
     ? temples.find((t) => t.id === pendingReplace.templeId)
     : undefined
+
+  useEffect(() => {
+    if (pendingReplace && !wasPendingReplaceRef.current) {
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null
+      wasPendingReplaceRef.current = true
+      replaceButtonRef.current?.focus()
+      return
+    }
+
+    if (!pendingReplace && wasPendingReplaceRef.current) {
+      wasPendingReplaceRef.current = false
+      const previous = previousFocusRef.current
+      previousFocusRef.current = null
+      if (previous && document.contains(previous)) {
+        previous.focus()
+      } else {
+        cartHeadingRef.current?.focus()
+      }
+    }
+  }, [pendingReplace])
+
+  function handleRemoveItem(itemId: string, index: number): void {
+    const remainingCount = cart.items.length - 1
+    removeItem(itemId)
+
+    window.requestAnimationFrame(() => {
+      if (remainingCount <= 0) {
+        cartHeadingRef.current?.focus()
+        return
+      }
+      const nextIndex = Math.min(index, remainingCount - 1)
+      removeButtonRefs.current[nextIndex]?.focus()
+    })
+  }
 
   return (
     <section
@@ -35,8 +79,10 @@ export function CartPanel({ temples }: CartPanelProps) {
       <div className="flex items-center justify-between gap-2 border-b border-temple-border pb-3">
         <div>
           <h2
+            ref={cartHeadingRef}
             id="cart-heading"
-            className="font-serif text-xl font-bold text-temple-ink"
+            tabIndex={-1}
+            className="font-serif text-xl font-bold text-temple-ink focus:outline-none"
           >
             Your Offering Cart
           </h2>
@@ -89,6 +135,7 @@ export function CartPanel({ temples }: CartPanelProps) {
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button
+              ref={replaceButtonRef}
               variant="primary"
               disabled={isPlacingOrder}
               onClick={confirmReplaceTemple}
@@ -116,7 +163,7 @@ export function CartPanel({ temples }: CartPanelProps) {
       ) : (
         <div className="mt-4 space-y-4">
           <ul className="divide-y divide-dashed divide-temple-border">
-            {cart.items.map((item) => (
+            {cart.items.map((item, index) => (
               <li key={item.itemId} className="py-3 first:pt-0 last:pb-0">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -164,11 +211,14 @@ export function CartPanel({ temples }: CartPanelProps) {
                   </div>
 
                   <Button
+                    ref={(el) => {
+                      removeButtonRefs.current[index] = el
+                    }}
                     variant="secondary"
                     aria-label={`Remove ${item.name}`}
                     disabled={isPlacingOrder}
                     onClick={() => {
-                      removeItem(item.itemId)
+                      handleRemoveItem(item.itemId, index)
                     }}
                   >
                     Remove
