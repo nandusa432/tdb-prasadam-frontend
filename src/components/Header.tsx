@@ -20,7 +20,7 @@ export function Header() {
             <path d="M12.5 25h7" />
           </svg>
           <div>
-            <p className="text-xs font-medium tracking-wider uppercase text-temple-brass">
+            <p className="text-xs font-medium tracking-wider uppercase text-temple-muted">
               Travancore Devaswom Board
             </p>
             <h1 className="font-serif text-lg font-bold leading-tight text-temple-ink sm:text-xl">
