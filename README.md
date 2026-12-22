@@ -50,4 +50,4 @@ npm test         # Run Vitest test suite once (9 test files, 43 tests)
 - **P2 (Persistent cart, `en-IN` currency & validated order form)**: https://github.com/nandusa432/tdb-prasadam-frontend/pull/3
 - **P3 (Order submission, idempotency, cart lock & counter token)**: https://github.com/nandusa432/tdb-prasadam-frontend/pull/4
 - **P4 (Staff orders list, URL filters, pagination & dialog cancel)**: https://github.com/nandusa432/tdb-prasadam-frontend/pull/5
-- **P5 (360px mobile polish, keyboard/screen-reader accessibility & final README)**: _PR link added in follow-up commit_
+- **P5 (360px mobile polish, keyboard/screen-reader accessibility & final README)**: https://github.com/nandusa432/tdb-prasadam-frontend/pull/6
