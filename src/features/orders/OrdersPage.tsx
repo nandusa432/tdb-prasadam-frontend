@@ -138,6 +138,7 @@ export function OrdersPage() {
   ])
 
   function updateFilterParam(key: 'date' | 'status', value: string): void {
+    setStatusAnnouncement(null)
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
       if (value) {
@@ -151,11 +152,13 @@ export function OrdersPage() {
   }
 
   function handleClearFilters(): void {
+    setStatusAnnouncement(null)
     setPhoneInput('')
     setSearchParams({ page: '1' })
   }
 
   function goToPage(nextPage: number): void {
+    setStatusAnnouncement(null)
     const clamped = Math.max(1, Math.min(nextPage, totalPages))
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
@@ -245,6 +248,7 @@ export function OrdersPage() {
               type="search"
               value={phoneInput}
               onChange={(event) => {
+                setStatusAnnouncement(null)
                 setPhoneInput(event.target.value)
               }}
               placeholder="e.g. +91 98470 12345"

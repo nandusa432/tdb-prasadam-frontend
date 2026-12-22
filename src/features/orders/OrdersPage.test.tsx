@@ -206,4 +206,31 @@ describe('OrdersPage (P4)', () => {
     ).toBeInTheDocument()
     expect(cancelSpy).toHaveBeenCalledTimes(2)
   })
+
+  it('clears the cancellation announcement when changing filters or page', async () => {
+    const user = userEvent.setup()
+    renderOrdersPage('/orders?status=confirmed')
+
+    const cancelButtons = await screen.findAllByRole('button', {
+      name: /Cancel order TDB-/,
+    })
+    const tokenNumber = /Cancel order (TDB-\d+)/.exec(
+      cancelButtons[0].getAttribute('aria-label') ?? '',
+    )![1]
+
+    await user.click(cancelButtons[0])
+    const dialog = screen.getByRole('dialog')
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Confirm cancel' }),
+    )
+
+    expect(
+      await screen.findByText(`Order ${tokenNumber} cancelled`),
+    ).toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText('Status'), '')
+    expect(
+      screen.queryByText(`Order ${tokenNumber} cancelled`),
+    ).not.toBeInTheDocument()
+  })
 })
