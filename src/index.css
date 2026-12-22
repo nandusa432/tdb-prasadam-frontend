@@ -1,1 +1,38 @@
 @import 'tailwindcss';
+
+@theme {
+  --color-temple-bg: #fbf6ec;
+  --color-temple-surface: #fffdf7;
+  --color-temple-ink: #2a1a12;
+  --color-temple-muted: #665246;
+  --color-temple-action: #6b1e23;
+  --color-temple-action-hover: #53161a;
+  --color-temple-brass: #b8862b;
+  --color-temple-border: #d9c7a3;
+
+  --font-serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-temple-bg);
+    color: var(--color-temple-ink);
+  }
+
+  body {
+    margin: 0;
+    min-width: 360px;
+    background-color: var(--color-temple-bg);
+    color: var(--color-temple-ink);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    color: var(--color-temple-ink);
+  }
+}
