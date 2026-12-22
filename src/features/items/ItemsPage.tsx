@@ -21,13 +21,14 @@ export function ItemsPage() {
   const templesQuery = useTemples()
   const temples = templesQuery.data ?? []
   const templeParam = searchParams.get('temple') ?? ''
-  const selectedTempleId = templeParam || temples[0]?.id || ''
+  const hasValidTemple = temples.some((t) => t.id === templeParam)
+  const selectedTempleId = hasValidTemple ? templeParam : (temples[0]?.id ?? '')
 
   useEffect(() => {
-    if (!templeParam && temples.length > 0) {
+    if (temples.length > 0 && !hasValidTemple) {
       setSearchParams({ temple: temples[0].id }, { replace: true })
     }
-  }, [templeParam, temples, setSearchParams])
+  }, [temples, hasValidTemple, setSearchParams])
 
   const itemsQuery = useTempleItems(selectedTempleId)
 

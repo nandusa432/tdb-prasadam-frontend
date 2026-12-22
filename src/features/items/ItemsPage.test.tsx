@@ -118,4 +118,19 @@ describe('ItemsPage', () => {
       expect(screen.getByText('Aravana')).toBeInTheDocument()
     })
   })
+
+  it('falls back to the first temple and corrects the URL when ?temple= does not match a loaded temple', async () => {
+    renderItemsPage('/?temple=invalid-temple-id')
+
+    const templeSelect = await screen.findByLabelText('Temple')
+    expect(templeSelect).toHaveValue('temple-sabarimala')
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location-search')).toHaveTextContent(
+        '?temple=temple-sabarimala',
+      )
+    })
+
+    expect(await screen.findByText('Aravana')).toBeInTheDocument()
+  })
 })
