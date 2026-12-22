@@ -125,6 +125,9 @@ describe('OrderForm', () => {
     await user.selectOptions(counterSelect, 'counter-sabari-east')
     expect(counterSelect).toHaveValue('counter-sabari-east')
 
+    await user.type(screen.getByLabelText('Devotee name'), 'Anandakrishnan')
+    await user.type(screen.getByLabelText('Indian mobile number'), '9847012345')
+
     await user.selectOptions(screen.getByLabelText('Temple'), 'temple-guruvayur')
     await user.click(
       await screen.findByRole('button', { name: 'Add Palpayasam to cart' }),
@@ -138,5 +141,7 @@ describe('OrderForm', () => {
       ).toBeInTheDocument()
     })
     expect(newCounterSelect).toHaveValue('')
+    expect(screen.getByLabelText('Devotee name')).toHaveValue('Anandakrishnan')
+    expect(screen.getByLabelText('Indian mobile number')).toHaveValue('9847012345')
   })
 })

@@ -189,7 +189,7 @@ export function ItemsPage() {
         <aside className="space-y-6">
           <CartPanel temples={temples} />
           {cart.items.length > 0 ? (
-            <OrderForm key={cart.templeId} templeId={cart.templeId} />
+            <OrderForm templeId={cart.templeId} />
           ) : null}
         </aside>
       </div>
