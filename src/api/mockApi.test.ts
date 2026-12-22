@@ -175,6 +175,52 @@ describe('mockApi', () => {
     ).rejects.toThrow('daily limit')
   })
 
+  it('enforces dailyLimit across separate orders for the same date and frees quota on cancel', async () => {
+    const [temple] = await getTemples()
+    const items = await getItems(temple.id)
+    const [counter] = await getCounters(temple.id)
+    const item = items.find((it) => it.isActive)!
+
+    const futureDate = new Date(2026, 11, 22)
+    futureDate.setDate(futureDate.getDate() + 10)
+    const targetDate = formatLocalDate(futureDate)
+
+    const firstOrder = await createOrder({
+      requestId: 'req-split-1',
+      templeId: temple.id,
+      counterId: counter.id,
+      devoteeName: 'Devotee One',
+      devoteePhone: '9847000010',
+      collectionDate: targetDate,
+      items: [{ itemId: item.id, quantity: item.dailyLimit }],
+    })
+
+    await expect(
+      createOrder({
+        requestId: 'req-split-2',
+        templeId: temple.id,
+        counterId: counter.id,
+        devoteeName: 'Devotee Two',
+        devoteePhone: '9847000011',
+        collectionDate: targetDate,
+        items: [{ itemId: item.id, quantity: 1 }],
+      }),
+    ).rejects.toThrow('daily limit')
+
+    await cancelOrder(firstOrder.id)
+
+    const retryOrder = await createOrder({
+      requestId: 'req-split-3',
+      templeId: temple.id,
+      counterId: counter.id,
+      devoteeName: 'Devotee Two',
+      devoteePhone: '9847000011',
+      collectionDate: targetDate,
+      items: [{ itemId: item.id, quantity: 1 }],
+    })
+    expect(retryOrder.status).toBe('confirmed')
+  })
+
   it('cancels a confirmed order and rejects cancelling collected or already cancelled orders', async () => {
     const confirmed = (await getOrders({ status: 'confirmed' }))[0]
     const cancelled = await cancelOrder(confirmed.id)

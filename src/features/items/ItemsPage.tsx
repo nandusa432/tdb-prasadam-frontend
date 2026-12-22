@@ -1,0 +1,172 @@
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { EmptyState } from '../../components/EmptyState.tsx'
+import { ErrorState } from '../../components/ErrorState.tsx'
+import { LoadingState } from '../../components/LoadingState.tsx'
+import { OfferingSlip } from '../../components/OfferingSlip.tsx'
+import { useTempleItems } from './useTempleItems.ts'
+import { useTemples } from './useTemples.ts'
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message) {
+    return error.message
+  }
+  return fallback
+}
+
+export function ItemsPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const templesQuery = useTemples()
+  const temples = templesQuery.data ?? []
+  const templeParam = searchParams.get('temple') ?? ''
+  const hasValidTemple = temples.some((t) => t.id === templeParam)
+  const selectedTempleId = hasValidTemple ? templeParam : (temples[0]?.id ?? '')
+
+  useEffect(() => {
+    if (temples.length > 0 && !hasValidTemple) {
+      setSearchParams({ temple: temples[0].id }, { replace: true })
+    }
+  }, [temples, hasValidTemple, setSearchParams])
+
+  const itemsQuery = useTempleItems(selectedTempleId)
+
+  const selectedTemple = temples.find((t) => t.id === selectedTempleId)
+  const normalizedSearch = searchQuery.trim().toLowerCase()
+  const activeItems = (itemsQuery.data ?? []).filter((item) => item.isActive)
+  const filteredItems = normalizedSearch
+    ? activeItems.filter((item) =>
+        item.name.toLowerCase().includes(normalizedSearch),
+      )
+    : activeItems
+
+  return (
+    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
+      <section aria-labelledby="offerings-heading">
+        <div className="mb-6">
+          <h2
+            id="offerings-heading"
+            className="font-serif text-2xl font-bold text-temple-ink"
+          >
+            Select Temple &amp; Prasadam
+          </h2>
+          <p className="mt-1 text-sm text-temple-muted">
+            Choose a temple to browse available prasadam offerings for pre-order.
+          </p>
+        </div>
+
+        {templesQuery.isLoading ? (
+          <LoadingState message="Loading temples..." />
+        ) : templesQuery.isError ? (
+          <ErrorState
+            title="Could not load temples"
+            message={getErrorMessage(
+              templesQuery.error,
+              'Unable to load temples right now.',
+            )}
+            onRetry={() => {
+              void templesQuery.refetch()
+            }}
+          />
+        ) : temples.length === 0 ? (
+          <EmptyState
+            title="No temples available"
+            description="There are no temples open for pre-order at the moment."
+          />
+        ) : (
+          <div className="space-y-6">
+            <div className="grid gap-4 rounded-md border border-temple-border bg-temple-surface p-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="temple-select"
+                  className="block text-sm font-semibold text-temple-ink"
+                >
+                  Temple
+                </label>
+                <select
+                  id="temple-select"
+                  value={selectedTempleId}
+                  onChange={(event) => {
+                    setSearchParams({ temple: event.target.value })
+                  }}
+                  className="mt-1.5 w-full min-h-10 rounded-md border border-temple-border bg-temple-bg px-3 py-2 text-sm text-temple-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-temple-action"
+                >
+                  {temples.map((temple) => (
+                    <option key={temple.id} value={temple.id}>
+                      {temple.name}
+                    </option>
+                  ))}
+                </select>
+                {selectedTemple ? (
+                  <p className="mt-1.5 text-xs text-temple-muted">
+                    {selectedTemple.location}
+                  </p>
+                ) : null}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="item-search"
+                  className="block text-sm font-semibold text-temple-ink"
+                >
+                  Search prasadam
+                </label>
+                <input
+                  id="item-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => {
+                    setSearchQuery(event.target.value)
+                  }}
+                  placeholder="e.g. Aravana, Appam"
+                  className="mt-1.5 w-full min-h-10 rounded-md border border-temple-border bg-temple-bg px-3 py-2 text-sm text-temple-ink placeholder:text-temple-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-temple-action"
+                />
+              </div>
+            </div>
+
+            {itemsQuery.isLoading ? (
+              <LoadingState message="Loading prasadam offerings..." />
+            ) : itemsQuery.isError ? (
+              <ErrorState
+                title="Could not load prasadam items"
+                message={getErrorMessage(
+                  itemsQuery.error,
+                  'Unable to load prasadam offerings.',
+                )}
+                onRetry={() => {
+                  void itemsQuery.refetch()
+                }}
+              />
+            ) : filteredItems.length === 0 ? (
+              <EmptyState
+                title="No matching offerings"
+                description={
+                  normalizedSearch
+                    ? `No active prasadam items match "${searchQuery.trim()}".`
+                    : 'No active prasadam items are available for this temple.'
+                }
+                actionLabel={normalizedSearch ? 'Clear search' : undefined}
+                onAction={
+                  normalizedSearch
+                    ? () => {
+                        setSearchQuery('')
+                      }
+                    : undefined
+                }
+              />
+            ) : (
+              <ul className="grid gap-4 sm:grid-cols-2">
+                {filteredItems.map((item) => (
+                  <li key={item.id}>
+                    <OfferingSlip item={item} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </section>
+    </main>
+  )
+}
